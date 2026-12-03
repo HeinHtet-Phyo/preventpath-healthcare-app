@@ -1,17 +1,16 @@
 # 🏥 PreventPath — NHS Preventive Care Navigator
 
+[![CI](https://github.com/HeinHtet-Phyo/preventpath-healthcare-app/actions/workflows/ci.yml/badge.svg)](https://github.com/HeinHtet-Phyo/preventpath-healthcare-app/actions/workflows/ci.yml)
+
 > **VibeHack London 2026 · Track 1: Health Impact · Z.AI × Orbit Builder Workflow Award**
 >
 > 🥈 **2nd place at VibeHack London (UCL)**
 
 ### My part (HeinHtet-Phyo)
 
-Based on my commits in this repo:
+PreventPath was built by a team of three at VibeHack London 2026 (2nd place). I worked across the backend (Node/TypeScript API and rules engine), the frontend (the Preventive Care UI) and the AI layer (Z.ai GLM-5.1 rendering and guardrails). During the hackathon I worked on a teammate's laptop, so my commits appear under my teammates' git names.
 
-- **README** — rewrote this [README.md](README.md) for the submission and added the [Z.ai / GLM-5.1 Integration](#-zai--glm-51-integration) section.
-- **Orbit submission package** — replaced the old submission zip with the final Orbit bundle (it isn't tracked in the repo any more).
-
-The app code (rules engine, ingestion, rendering, HTTP server, UI) was written by my teammates.
+I also rewrote this README for the submission, added the [Z.ai / GLM-5.1 section](#-zai--glm-51-integration) and prepared the Orbit submission package.
 
 **PreventPath turns "I have some numbers and questions" into "here is the specific thing you can do tomorrow, and here is where to do it."**
 
@@ -42,7 +41,7 @@ A clinical engine that **decides**, an LLM that **talks**, and a guardrail layer
 | 3 | **NHS Health Check eligibility** — based on the 11-condition NHS exclusion list | Deterministic rules engine |
 | 4 | **QRISK3 readiness** — what's missing to compute it (never fabricates a score) | Deterministic rules engine |
 | 5 | **Real nearby NHS services** — GP practices, pharmacies, UTCs per postcode | NHS Spine Directory (ODS) — keyless, live |
-| 6 | **Real local waiting times** — per-ICB monthly RTT % from NHS England | NHS England RTT statistics — live |
+| 6 | **Local waiting times** — per-ICB monthly RTT % (illustrative, see Limitations below) | Compiled from NHS England RTT statistics (Apr 2026) — cached |
 | 7 | **Real population health context** — 5 indicators per local authority | Fingertips (PHE/OHID) — keyless, live |
 | 8 | **Verified NHS content links** — specific `nhs.uk` pages matching the patient's situation | Cached, URL-verified |
 | 9 | **Honest data-quality badges** — `live / cached / synthetic / missing` on every panel | Per-adapter self-reporting |
@@ -75,13 +74,18 @@ It runs across **five distinct generative surfaces**, each with its own prompt, 
 
 ## 🏗️ Architecture
 
+1. **Rules engine decides** — deterministic TypeScript (`src/rules/`, `src/lib/rules/`) picks the route, eligibility and missing measurements. No LLM here.
+2. **GLM-5.1 explains** — `src/rendering/` turns the engine's structured output into plain-English cards; it never sees raw measurements.
+3. **Guardrails check** — every output is schema-validated and swept for forbidden claims; a deterministic template is used if Z.ai fails or a check trips.
+4. **NHS data adapters** — `src/ingestion/` adds postcode, nearby services, population health and waiting-time context.
+
 | Layer | What it does |
 |---|---|
 | **Contracts** `src/contracts/` | Zod-validated PatientInput + LocalPreventiveContext |
 | **Rules Engine** `src/rules/` | Deterministic clinical decisions — no LLM in this path |
 | **Ingestion** `src/ingestion/` | Promise.allSettled — one dead source can't sink the rest |
 | **Rendering** `src/rendering/` | **Z.ai GLM-5.1 lives here** — 5 renderers + guardrails + fallbacks |
-| **HTTP** `src/http/` | Dep-free node:http server · 10 endpoints · CORS |
+| **HTTP** `src/http/` | Plain `node:http` server (no framework) · CORS · multipart upload via busboy |
 
 ### Clinical routing — deterministic, no LLM
 
@@ -134,18 +138,19 @@ It runs across **five distinct generative surfaces**, each with its own prompt, 
 
 ## 🚀 How to Run
 
-Requires Node.js 20+.
+Requires Node.js 20.16+ or 22.3+. No API keys are needed: without `ZAI_API_KEY` the cards come from the deterministic template fallback.
 
 ```bash
 # Install
-npm install
-cp .env.example .env    # optional: add ZAI_API_KEY for live GLM-5.1 cards
+git clone https://github.com/HeinHtet-Phyo/preventpath-healthcare-app.git
+cd preventpath-healthcare-app
+npm ci
 
 # Dev: API on :3000, UI on :5173 (run in two terminals)
 npm run dev:api
 npm run dev:ui
 
-# Light mode works fully live with no key
+# Check the API (light mode uses live NHS data, no key needed)
 curl "http://localhost:3000/api/nhs/context?postcode=M13%209PL&mode=light"
 
 # Test and typecheck
@@ -153,18 +158,29 @@ npm test
 npm run typecheck
 ```
 
+For live GLM-5.1 cards, copy `.env.example` to `.env` and set a real `ZAI_API_KEY`.
+
 ---
 
 ## 🛠️ Tech Stack
 
 | Layer | Technology |
 |---|---|
-| **Backend** | TypeScript + `node:http` (zero runtime dependencies ) |
+| **Backend** | TypeScript + `node:http`, run with `tsx` (no web framework) |
 | **Validation** | Zod |
-| **Testing** | Vitest — 278 tests, 18 files |
+| **Testing** | Vitest — 282 tests in 19 files |
 | **LLM** | `glm-5.1` via Z.ai API — JSON-mode, temperature 0 |
 | **Live data** | postcodes.io · NHS ODS · Fingertips · RTT-by-ICB |
 | **AI build workflow** | Z.ai GLM-5.1 via VS Code Continue + Manus AI for UI generation |
+
+---
+
+## ⚠️ Limitations
+
+- **Prototype.** Built in 24 hours at a hackathon; not a regulated medical device and not deployed for real patients.
+- **Not medical advice.** It points people to NHS services and questions for their GP; it does not diagnose, prescribe or calculate a risk score.
+- **Synthetic login.** The sign-in screen uses hard-coded demo credentials; there is no real authentication and no NHS login.
+- **Data freshness.** Waiting-time percentages in `data/rttByIcb.json` are illustrative figures in the range of the April 2026 NHS England release, compiled on 2026-06-06, not live per-ICB statistics. The demo services pack and content links are cached. Postcode, ODS services and Fingertips are fetched live in `light`/`full` mode, so results depend on those services being up. Fingertips covers England only.
 
 ---
 
