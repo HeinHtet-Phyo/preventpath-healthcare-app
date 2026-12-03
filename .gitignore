@@ -11,3 +11,8 @@ data/sessions/
 samples/
 # Redundant — the unzipped Claude Design artifact is committed at ui/Preventive Care/
 ui/Preventive Care.zip
+
+# Build output and hackathon submission bundle — not part of the app source
+frontend/.next/
+orbit-submission/
+orbit-submission.zip

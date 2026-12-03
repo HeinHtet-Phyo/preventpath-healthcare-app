@@ -1,6 +1,17 @@
 # 🏥 PreventPath — NHS Preventive Care Navigator
 
 > **VibeHack London 2026 · Track 1: Health Impact · Z.AI × Orbit Builder Workflow Award**
+>
+> 🥈 **2nd place at VibeHack London (UCL)**
+
+### My part (HeinHtet-Phyo)
+
+Based on my commits in this repo:
+
+- **README** — rewrote this [README.md](README.md) for the submission and added the [Z.ai / GLM-5.1 Integration](#-zai--glm-51-integration) section.
+- **Orbit submission package** — replaced the old submission zip with the final Orbit bundle (it isn't tracked in the repo any more).
+
+The app code (rules engine, ingestion, rendering, HTTP server, UI) was written by my teammates.
 
 **PreventPath turns "I have some numbers and questions" into "here is the specific thing you can do tomorrow, and here is where to do it."**
 
