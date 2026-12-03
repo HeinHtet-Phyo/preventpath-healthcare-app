@@ -1,4 +1,5 @@
 import type { IncomingMessage } from "node:http";
+import Busboy from "busboy";
 import { parsePatientInput, type PatientInput } from "../contracts/patient_input.js";
 
 export interface UploadResult {
@@ -130,7 +131,6 @@ export async function extractMultipartFile(req: IncomingMessage): Promise<{ file
 
   return new Promise((resolve, reject) => {
     try {
-      const Busboy = require("busboy") as typeof import("busboy");
       const busboy = Busboy({ headers: req.headers });
 
       let filename: string | null | undefined = null;
@@ -158,7 +158,7 @@ export async function extractMultipartFile(req: IncomingMessage): Promise<{ file
 
       req.pipe(busboy);
     } catch {
-      // busboy not installed - fall back to simple parser
+      // Busboy throws on malformed multipart headers (e.g. missing boundary)
       resolve(null);
     }
   });
