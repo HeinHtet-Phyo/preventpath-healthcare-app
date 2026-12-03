@@ -14,7 +14,7 @@ I also rewrote this README for the submission, added the [Z.ai / GLM-5.1 section
 
 **PreventPath turns "I have some numbers and questions" into "here is the specific thing you can do tomorrow, and here is where to do it."**
 
-Built on `glm-5.1` (Z.ai) as the patient-language layer over a deterministic clinical engine — so it feels like a friendly NHS navigator while behaving like a regulated clinical tool.
+Built on `glm-5.1` (Z.ai) as the patient-language layer over a deterministic clinical engine — friendly like an NHS navigator, careful like a clinical tool should be (it is a prototype, not a medical device).
 
 ---
 
