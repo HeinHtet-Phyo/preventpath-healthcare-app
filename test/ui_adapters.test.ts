@@ -33,11 +33,14 @@ const uiAppDir = path.resolve(__dirname, "..", "ui", "Preventive Care", "app");
 const seedsSrc = fs.readFileSync(path.join(uiAppDir, "seeds.js"), "utf8");
 const adaptersSrc = fs.readFileSync(path.join(uiAppDir, "adapters.js"), "utf8");
 
+// Committed /api/nhs/profile responses (generated offline, no z.ai key) so the
+// suite doesn't depend on the gitignored samples/ folder.
+const fixturesDir = path.resolve(__dirname, "fixtures");
 const PROFILE_PHARMACY_BP = JSON.parse(
-  fs.readFileSync(path.resolve(__dirname, "..", "samples", "profile-pharmacy-bp.json"), "utf8")
+  fs.readFileSync(path.join(fixturesDir, "profile-pharmacy-bp.json"), "utf8")
 );
 const PROFILE_GP_REVIEW = JSON.parse(
-  fs.readFileSync(path.resolve(__dirname, "..", "samples", "profile-gp-review.json"), "utf8")
+  fs.readFileSync(path.join(fixturesDir, "profile-gp-review.json"), "utf8")
 );
 
 /** Minimal stand-in for window.PPFallback.STATIC_DATA. We only need the fields

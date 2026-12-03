@@ -66,9 +66,14 @@ function parseValue(value: string): unknown {
  */
 async function parsePdf(content: Buffer): Promise<string | null> {
   try {
-    const pdfparse = (await import("pdf-parse")).default;
-    const data = await pdfparse(content);
-    return data.text;
+    const { PDFParse } = await import("pdf-parse");
+    const parser = new PDFParse({ data: content });
+    try {
+      const data = await parser.getText();
+      return data.text;
+    } finally {
+      await parser.destroy();
+    }
   } catch {
     return null;
   }
@@ -125,10 +130,10 @@ export async function extractMultipartFile(req: IncomingMessage): Promise<{ file
 
   return new Promise((resolve, reject) => {
     try {
-      const Busboy = require("busboy");
+      const Busboy = require("busboy") as typeof import("busboy");
       const busboy = Busboy({ headers: req.headers });
 
-      let filename: string | null = null;
+      let filename: string | null | undefined = null;
       let fileContent: Buffer[] = [];
 
       busboy.on("file", (fieldname, file, info) => {
@@ -137,7 +142,7 @@ export async function extractMultipartFile(req: IncomingMessage): Promise<{ file
           fileContent.push(data);
         });
         file.on("end", () => {
-          resolve({ filename: filename, content: Buffer.concat(fileContent) });
+          resolve({ filename: info.filename as string, content: Buffer.concat(fileContent) });
         });
       });
 

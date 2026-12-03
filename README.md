@@ -132,17 +132,25 @@ It runs across **five distinct generative surfaces**, each with its own prompt, 
 
 ---
 
-## 🚀 Running It
+## 🚀 How to Run
+
+Requires Node.js 20+.
 
 ```bash
+# Install
 npm install
-PORT=3000 npx tsx src/http/server.ts
+cp .env.example .env    # optional: add ZAI_API_KEY for live GLM-5.1 cards
 
-# Light mode — fully live, no key required
+# Dev: API on :3000, UI on :5173 (run in two terminals)
+npm run dev:api
+npm run dev:ui
+
+# Light mode works fully live with no key
 curl "http://localhost:3000/api/nhs/context?postcode=M13%209PL&mode=light"
 
-# Full test suite (259 tests )
-SEAM_STUB=1 npm test
+# Test and typecheck
+npm test
+npm run typecheck
 ```
 
 ---
@@ -153,7 +161,7 @@ SEAM_STUB=1 npm test
 |---|---|
 | **Backend** | TypeScript + `node:http` (zero runtime dependencies ) |
 | **Validation** | Zod |
-| **Testing** | Vitest — 259 tests, 16 files |
+| **Testing** | Vitest — 278 tests, 18 files |
 | **LLM** | `glm-5.1` via Z.ai API — JSON-mode, temperature 0 |
 | **Live data** | postcodes.io · NHS ODS · Fingertips · RTT-by-ICB |
 | **AI build workflow** | Z.ai GLM-5.1 via VS Code Continue + Manus AI for UI generation |

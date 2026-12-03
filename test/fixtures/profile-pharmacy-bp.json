@@ -1,0 +1,128 @@
+{
+  "source": "cache",
+  "card": {
+    "_meta": {
+      "demoPostcode": "M13 9PL",
+      "compiledOn": "2026-06-06",
+      "note": "Pre-rendered demo card for M13 9PL — insurance against z.ai latency / outage / temp=0 wording drift on stage. The router serves this verbatim from /api/nhs/gp-summary when ?postcode=M13%209PL is supplied and ?live=1 is NOT. Drop ?live=1 on stage to use; add it for a true live render.",
+      "servicesPolicy": "Empty services[] because the demoServices.json pack intentionally ships no pre-vetted pharmacies (see that file's policy note). The body text still gives the patient the correct generic NHS framing for the pharmacy BP-check route."
+    },
+    "headline": "A quick check can complete the picture",
+    "body": "A free blood pressure check is available at most pharmacies in England if you're 40 or over — no appointment needed. Knowing your numbers will help complete your assessment, and you may also be eligible for a free NHS Health Check.",
+    "next_step": "Pop into a local pharmacy for a free blood pressure check.",
+    "services": []
+  },
+  "factors": [
+    {
+      "id": "age",
+      "status": "recorded",
+      "priority": "high",
+      "label": "Age",
+      "statusLabel": "You told us",
+      "whyItMatters": "Age shapes which NHS preventive checks you're invited to. The NHS Health Check is offered every five years to adults aged 40 to 74 who don't already have certain long-term conditions.",
+      "nhsUrl": "https://www.nhs.uk/tests-and-treatments/nhs-health-check/"
+    },
+    {
+      "id": "blood_pressure",
+      "status": "unknown",
+      "priority": "high",
+      "label": "Blood pressure",
+      "statusLabel": "Missing",
+      "whyItMatters": "Blood pressure rarely has symptoms, so the only way to know is to get it checked. Many pharmacies in England offer free walk-in checks to anyone aged 40 or over.",
+      "nhsUrl": "https://www.nhs.uk/conditions/high-blood-pressure-hypertension/"
+    },
+    {
+      "id": "cholesterol",
+      "status": "unknown",
+      "priority": "high",
+      "label": "Cholesterol",
+      "statusLabel": "Missing",
+      "whyItMatters": "A simple blood test from a GP or pharmacy tells you your cholesterol numbers. Knowing them helps a preventive-care conversation be more useful.",
+      "nhsUrl": "https://www.nhs.uk/conditions/high-cholesterol/"
+    },
+    {
+      "id": "smoking",
+      "status": "protective",
+      "priority": "medium",
+      "label": "Smoking status",
+      "statusLabel": "Looks favourable",
+      "whyItMatters": "Smoking status is a major preventive factor. Free NHS support to stop smoking is available through local services, GPs, and pharmacies.",
+      "nhsUrl": "https://www.nhs.uk/live-well/quit-smoking/"
+    },
+    {
+      "id": "bmi_or_waist",
+      "status": "recorded",
+      "priority": "medium",
+      "label": "BMI or waist size",
+      "statusLabel": "You told us",
+      "whyItMatters": "Body measurements help frame general preventive advice. The NHS has free tools for working out your BMI and small everyday changes that add up.",
+      "nhsUrl": "https://www.nhs.uk/live-well/healthy-weight/"
+    },
+    {
+      "id": "cvd_history",
+      "status": "protective",
+      "priority": "high",
+      "label": "Heart and circulation history",
+      "statusLabel": "Looks favourable",
+      "whyItMatters": "If you've already been told you have cardiovascular disease, your care team manages this with you rather than the general NHS Health Check pathway.",
+      "nhsUrl": "https://www.nhs.uk/tests-and-treatments/nhs-health-check/"
+    },
+    {
+      "id": "diabetes",
+      "status": "protective",
+      "priority": "high",
+      "label": "Blood sugar",
+      "statusLabel": "Looks favourable",
+      "whyItMatters": "An existing blood-sugar condition is followed up through your GP rather than the general NHS Health Check. Your team monitors related checks routinely.",
+      "nhsUrl": "https://www.nhs.uk/tests-and-treatments/nhs-health-check/"
+    },
+    {
+      "id": "hypertension",
+      "status": "protective",
+      "priority": "high",
+      "label": "High blood pressure",
+      "statusLabel": "Looks favourable",
+      "whyItMatters": "If high blood pressure has already been picked up, your GP manages it directly — the general NHS Health Check route doesn't apply.",
+      "nhsUrl": "https://www.nhs.uk/conditions/high-blood-pressure-hypertension/"
+    },
+    {
+      "id": "kidney_disease",
+      "status": "protective",
+      "priority": "medium",
+      "label": "Kidney health",
+      "statusLabel": "Looks favourable",
+      "whyItMatters": "Chronic kidney disease is followed up through your GP. Routine kidney health is part of the wider preventive picture for adults.",
+      "nhsUrl": "https://www.nhs.uk/tests-and-treatments/nhs-health-check/"
+    }
+  ],
+  "readiness": {
+    "total": 9,
+    "recorded": 2,
+    "protective": 5,
+    "unknown": 2,
+    "percent": 78
+  },
+  "qrisk": {
+    "ready": false,
+    "missingInputs": [
+      "blood_pressure",
+      "cholesterol"
+    ],
+    "staleInputs": []
+  },
+  "eligibility": {
+    "status": "possibly"
+  },
+  "screening": [
+    {
+      "type": "colorectal_screening",
+      "status": "possibly_eligible"
+    }
+  ],
+  "missing": [
+    "blood pressure",
+    "cholesterol"
+  ],
+  "nextStep": "pharmacy_bp_check",
+  "urgencyLevel": "routine"
+}
